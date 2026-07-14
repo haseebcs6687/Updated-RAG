@@ -7,7 +7,21 @@ import re
 from typing import List, Dict, Tuple, Any, Iterator, Union
 from datetime import datetime
 
-
+DEFAULT_HOTEL_INFO = """Our hotel offers complimentary breakfast every morning from 7:00 AM to 10:00 AM.
+Check-in time starts at 3:00 PM and check-out is at 11:00 AM.
+Guests can enjoy afternoon tea in the lobby lounge from 3:00 PM to 5:00 PM.
+The hotel bar serves a variety of cocktails, wine, and snacks from 12:00 PM to midnight.
+Guests can cancel their reservation free of charge up to 48 hours before the scheduled check-in date.
+Cancellations made within 24 hours of check-in will incur a 50% charge of the total booking cost.
+If a guest has prepaid for their stay and cancels within the eligible period, a full refund will be issued.
+If you'd like to modify your booking, please contact the front desk at least 24 hours before your check-in date.
+The hotel offers free WiFi throughout the property, including guest rooms and common areas.
+Parking is available on-site for a daily fee of $15 per vehicle.
+The hotel has a fitness center open 24 hours a day for all guests.
+A swimming pool is available on the rooftop, open from 6:00 AM to 9:00 PM.
+Room service is available 24 hours a day, with a limited menu after midnight.
+Pets are welcome at the hotel for an additional fee of $30 per stay.
+The hotel provides a shuttle service to and from the airport every hour."""
 class ConvoRAG:
     def __init__(
         self,
@@ -738,7 +752,7 @@ def main():
 
     with st.sidebar:
         st.title("Configuration")
-        model = st.selectbox("Select LLM Model", ["llama3.2", "phi4-mini"], index=0)
+        model = st.selectbox("Select LLM Model", ["llama3.2", "qwen2.5:1.5b", "gemma2:2b"], index=0)
         embed_model = st.selectbox(
             "Select Embedding Model", ["nomic-embed-text"], index=0
         )
@@ -765,14 +779,10 @@ def main():
             *Ask the assistant for more specific information.*
             """)
 
-    # Add a welcome message when the app starts
-    if not st.session_state.messages and not st.session_state.document_uploaded:
-        st.info(
-            "👋 Welcome to The Grand Palace Hotel Information Assistant. Please upload the hotel information document to begin."
-        )
+   
 
     if not st.session_state.document_uploaded:
-        document_text = handle_document_upload()
+        document_text = DEFAULT_HOTEL_INFO
         if document_text:
             with st.spinner("Processing hotel information..."):
                 start_time = time.time()

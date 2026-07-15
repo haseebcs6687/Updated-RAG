@@ -6,6 +6,7 @@ import time
 import re
 from typing import List, Dict, Tuple, Any, Iterator, Union
 from datetime import datetime
+from memory_monitor import render_memory_bar
 
 DEFAULT_HOTEL_INFO = """Our hotel offers complimentary breakfast every morning from 7:00 AM to 10:00 AM.
 Check-in time starts at 3:00 PM and check-out is at 11:00 AM.
@@ -782,6 +783,12 @@ def main():
     # Keep the RAG engine's model in sync with the sidebar selection
     if st.session_state.rag_system is not None:
         st.session_state.rag_system.llm_model = model
+
+    # Render live memory table (top-right corner, no-blink JS polling).
+    # Must be called AFTER the model dropdown is read so the correct model
+    # name is passed in.  Works for both local and LAN access – see
+    # memory_monitor.py for the fix details.
+    render_memory_bar(current_model=model)
 
     if not st.session_state.document_uploaded:
         document_text = DEFAULT_HOTEL_INFO
